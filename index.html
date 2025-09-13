@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Game PLSV – Misteri Variabel</title>
+  <style>
+    /* ===== Premium Look ===== */
+    :root{
+      --bg1:#0b1020; --bg2:#0e1630; --glass:rgba(255,255,255,.06);
+      --stroke:rgba(255,255,255,.12); --text:#e7ecf3; --muted:#a9b4c7;
+      --brand1:#7dd3fc; --brand2:#a78bfa; --good:#34d399; --bad:#f87171; --warn:#fbbf24;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color:var(--text);
+      background:
+        radial-gradient(900px 600px at 15% 10%, rgba(124,58,237,.18), transparent 60%),
+        radial-gradient(800px 500px at 85% 15%, rgba(56,189,248,.18), transparent 60%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      display:flex; align-items:center; justify-content:center; padding:28px;
+    }
+    .wrap{width:100%; max-width:980px}
+
+    .header{display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px}
+    .brand{display:flex; align-items:center; gap:12px}
+    .logo{width:48px; height:48px; border-radius:14px; display:grid; place-items:center; font-weight:900; color:#0b1020; background:linear-gradient(135deg, var(--brand1), var(--brand2)); box-shadow:0 12px 40px rgba(124,58,237,.35)}
+    h1{margin:0; font-size:clamp(1.2rem,2.4vw,1.8rem)}
+    .tag{padding:7px 12px; border-radius:999px; border:1px solid var(--stroke); background:var(--glass); color:var(--muted); font-size:.9rem}
+
+    .grid{display:grid; grid-template-columns:1.15fr .85fr; gap:18px}
+    @media (max-width:900px){ .grid{grid-template-columns:1fr} }
+
+    .card{background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.035)); border:1px solid var(--stroke); border-radius:18px; padding:18px; box-shadow:0 20px 60px rgba(0,0,0,.35); backdrop-filter: blur(8px)}
+    .panel{background:rgba(2,6,23,.45); border:1px solid rgba(255,255,255,.07); border-radius:14px; padding:16px}
+    .panel h2{margin:.2rem 0 6px; font-size:1rem}
+
+    .story{font-size:1.05rem; line-height:1.55; background:#0b1222; border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:14px; margin:10px 0}
+    .eqn{font-size:clamp(1.2rem,3.5vw,1.8rem); font-weight:800; letter-spacing:.3px}
+
+    .row{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+    .input{flex:1; min-width:200px; padding:12px 14px; border-radius:12px; border:1px solid var(--stroke); background:#0b1222; color:var(--text); outline:none}
+    button{padding:12px 14px; border-radius:12px; border:1px solid var(--stroke); background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03)); color:var(--text); cursor:pointer; transition:.2s; font-weight:800}
+    button:hover{transform:translateY(-1px); box-shadow:0 10px 28px rgba(0,0,0,.28)}
+    .primary{background:linear-gradient(180deg, rgba(125,211,252,.28), rgba(167,139,250,.28)); border-color:rgba(125,211,252,.5)}
+
+    .status{margin-top:10px; padding:10px 12px; border-radius:12px; font-weight:800}
+    .ok{background:rgba(52,211,153,.12); border:1px solid rgba(52,211,153,.5); color:#d1fae5}
+    .bad{background:rgba(248,113,113,.12); border:1px solid rgba(248,113,113,.45); color:#fee2e2}
+    .hint{background:rgba(251,191,36,.12); border:1px solid rgba(251,191,36,.42); color:#fffbeb}
+
+    .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:10px}
+    .stat{padding:12px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08); border-radius:12px; text-align:center}
+    .small{font-size:.9rem; color:var(--muted)}
+    .v{font-size:1.2rem; font-weight:900}
+
+    .levels button{padding:8px 10px}
+    .levels .active{outline:2px solid var(--brand1)}
+    .footer-tip{margin-top:12px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="brand">
+        <div class="logo">ƒ</div>
+        <h1>Game PLSV – Misteri Variabel</h1>
+      </div>
+      <span class="tag">Materi: Persamaan Linear Satu Variabel</span>
+    </div>
+
+    <div class="grid">
+      <!-- Left: Game Area -->
+      <div class="card">
+        <div class="panel">
+          <div class="row" style="justify-content:space-between; align-items:center">
+            <h2>Soal Saat Ini</h2>
+            <div class="levels">
+              <button data-level="easy" class="active">Mudah</button>
+              <button data-level="med">Sedang</button>
+              <button data-level="hard">Sulit</button>
+            </div>
+          </div>
+
+          <div id="story" class="story">Memuat soal...</div>
+          <div id="equation" class="eqn">—</div>
+
+          <div class="row" style="margin-top:8px">
+            <input id="answer" type="number" class="input" inputmode="numeric" placeholder="Masukkan nilai variabel" />
+            <button id="btnCheck" class="primary">Cek Jawaban</button>
+            <button id="btnHint">Petunjuk</button>
+          </div>
+          <div id="feedback" class="status" style="display:none"></div>
+        </div>
+
+        <div class="footer-tip">
+          <div class="row">
+            <button id="btnNew">Soal Baru</button>
+            <button id="btnReveal">Tampilkan Nilai</button>
+          </div>
+          <span class="small">Tekan Enter untuk cek jawaban</span>
+        </div>
+      </div>
+
+      <!-- Right: Info & Stats -->
+      <div class="card">
+        <div class="stats">
+          <div class="stat"><div class="small">Benar</div><div id="sCorrect" class="v">0</div></div>
+          <div class="stat"><div class="small">Salah</div><div id="sWrong" class="v">0</div></div>
+          <div class="stat"><div class="small">Streak</div><div id="sStreak" class="v">0</div></div>
+        </div>
+
+        <div class="panel" style="margin-top:12px">
+          <h2>Tujuan Game</h2>
+          <p class="small">Memahami <b>PLSV</b> sebagai kalimat matematika dengan <b>satu variabel</b>. Variabel akan diacak (x, y, a, b, c) pada setiap soal.</p>
+          <details>
+            <summary><b>Tips Konsep</b></summary>
+            <ul class="small">
+              <li>Bentuk umum: <code>A·v + B = C</code> ⇒ <code>v = (C - B)/A</code> (v = variabel yang dicari).</li>
+              <li>Masukkan kembali nilai v untuk mengecek kebenaran.</li>
+            </ul>
+          </details>
+        </div>
+
+        <div class="panel" style="margin-top:12px">
+          <h2>Mode Guru – Jelaskan Langkah</h2>
+          <button id="btnExplain">Tampilkan Penjelasan</button>
+          <pre id="explainBox" class="small" style="white-space:pre-wrap; background:#0b1222; padding:12px; border-radius:10px; border:1px solid rgba(255,255,255,.08); margin-top:10px; display:none"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ====== State ======
+    const storyEl = document.getElementById('story');
+    const eqnEl = document.getElementById('equation');
+    const answerEl = document.getElementById('answer');
+    const feedbackEl = document.getElementById('feedback');
+
+    const btnCheck = document.getElementById('btnCheck');
+    const btnHint = document.getElementById('btnHint');
+    const btnNew = document.getElementById('btnNew');
+    const btnReveal = document.getElementById('btnReveal');
+    const btnExplain = document.getElementById('btnExplain');
+    const explainBox = document.getElementById('explainBox');
+
+    const levelBtns = Array.from(document.querySelectorAll('.levels button'));
+
+    const sCorrect = document.getElementById('sCorrect');
+    const sWrong = document.getElementById('sWrong');
+    const sStreak = document.getElementById('sStreak');
+
+    // vName = simbol variabel yang dipakai di soal (acak: x,y,a,b,c)
+    let state = { A:1, B:0, C:0, v:0, vName:'x', correct:0, wrong:0, streak:0, level:'easy' };
+
+    const VARS = ['x','y','a','b','c'];
+
+    function randInt(min, max){ return Math.floor(Math.random()*(max-min+1))+min; }
+    function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+    // ====== Generator Soal ======
+    function generate(){
+      state.vName = pick(VARS);
+      const L = state.level; let A,B,v,C;
+      if(L==='easy'){
+        A = 1; B = randInt(1000,5000); v = randInt(1000,6000); C = A*v + B;
+      } else if(L==='med'){
+        A = randInt(2,4); B = randInt(1000,7000); v = randInt(1000,9000); C = A*v + B;
+      } else {
+        A = randInt(2,6); B = (Math.random()>.5?1:-1)*randInt(2000,12000); v = randInt(2000,12000); C = A*v + B;
+      }
+      state.A=A; state.B=B; state.C=C; state.v=v;
+
+      // Cerita kontekstual
+      const names=['Budi','Siti','Ani','Raka','Lina'];
+      const shops=['kantin','warung','toko buku','minimarket'];
+      const name=pick(names), shop=pick(shops);
+      let text='';
+      if(B>=0){
+        if(A===1){
+          text = `${name} belanja di ${shop}. Ia membeli satu barang seharga ${state.vName} rupiah dan barang lain seharga Rp${B.toLocaleString()}. Total pembayaran Rp${C.toLocaleString()}. Berapa nilai ${state.vName}?`;
+        } else {
+          text = `${name} membeli ${A} barang yang harganya sama di ${shop}. Harga satuannya ${state.vName} rupiah dan ada biaya tambahan Rp${B.toLocaleString()}. Total pembayaran Rp${C.toLocaleString()}. Berapa nilai ${state.vName}?`;
+        }
+      } else {
+        if(A===1){
+          text = `${name} membeli satu barang seharga ${state.vName} rupiah. Ia mendapat potongan Rp${Math.abs(B).toLocaleString()}. Ia membayar Rp${C.toLocaleString()}. Berapa nilai ${state.vName}?`;
+        } else {
+          text = `${name} membeli ${A} tiket @${state.vName} rupiah di ${shop} dan mendapat diskon Rp${Math.abs(B).toLocaleString()}. Total yang dibayar Rp${C.toLocaleString()}. Berapa nilai ${state.vName}?`;
+        }
+      }
+      storyEl.textContent = text;
+
+      // Persamaan bantu (ditampilkan untuk penguatan)
+      eqnEl.textContent = `${A===1? state.vName : A+'·'+state.vName} ${B>=0? ' + ' : ' - '} ${Math.abs(B)} = ${C}`;
+
+      // Perbarui placeholder input agar konsisten dengan variabel
+      answerEl.placeholder = `Masukkan nilai ${state.vName}`;
+
+      clearUI();
+    }
+
+    // ====== UI Helpers ======
+    function clearUI(){
+      answerEl.value='';
+      feedbackEl.style.display='none';
+      if(explainBox) explainBox.style.display='none';
+    }
+
+    function showMsg(text, type){
+      feedbackEl.textContent = text;
+      feedbackEl.className = `status ${type}`;
+      feedbackEl.style.display = 'block';
+    }
+
+    function updateStats(){
+      sCorrect.textContent = state.correct;
+      sWrong.textContent = state.wrong;
+      sStreak.textContent = state.streak;
+    }
+
+    // ====== Logic ======
+    function check(){
+      const guess = Number(answerEl.value);
+      if(Number.isNaN(guess)) return showMsg('Masukkan angka ya 🙂','hint');
+      if(guess === state.v){
+        state.correct++; state.streak++;
+        showMsg(`Benar! Nilai ${state.vName} = ${state.v.toLocaleString()}`,'ok');
+      } else {
+        state.wrong++; state.streak = 0;
+        const side = guess < state.v ? 'terlalu kecil' : 'terlalu besar';
+        showMsg(`Belum tepat, tebakanmu ${side}. Coba lagi!`,'bad');
+      }
+      updateStats();
+    }
+
+    function hint(){
+      const {A,B,C,vName} = state;
+      if(A===1){ showMsg(`Pikirkan: ${vName} + ${B.toLocaleString()} = ${C.toLocaleString()} → ${vName} = ${C.toLocaleString()} − ${B.toLocaleString()}`,'hint'); }
+      else { showMsg(`Ingat: ${A}·${vName} + ${B} = ${C} → ${A}·${vName} = ${C - B} → ${vName} = (${C - B})/${A}`,'hint'); }
+    }
+
+    function reveal(){ showMsg(`Nilai yang benar: ${state.vName} = ${state.v.toLocaleString()}`,'ok'); }
+
+    function explain(){
+      if(!explainBox) return;
+      const {A,B,C,v,vName} = state; const steps=[];
+      steps.push(`Model: ${A===1? vName : A+'·'+vName} ${B>=0?' + ':' - '} ${Math.abs(B)} = ${C}`);
+      if(A===1){ steps.push(`Pindah ruas konstanta: ${vName} = ${C} ${B>=0?'-':'+'} ${Math.abs(B)} = ${C - B}`); }
+      else { steps.push(`Kurangi konstanta: ${A}·${vName} = ${C - B}`); steps.push(`Bagi kedua sisi dengan ${A}: ${vName} = (${C - B})/${A} = ${v}`); }
+      explainBox.textContent = steps.join('\n');
+      explainBox.style.display='block';
+    }
+
+    // ====== Events ======
+    btnCheck.addEventListener('click', check);
+    btnHint.addEventListener('click', hint);
+    btnNew.addEventListener('click', generate);
+    btnReveal.addEventListener('click', reveal);
+    btnExplain && btnExplain.addEventListener('click', explain);
+    answerEl.addEventListener('keydown', e=>{ if(e.key==='Enter') check(); });
+
+    levelBtns.forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        levelBtns.forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        state.level = btn.dataset.level;
+        generate();
+      });
+    });
+
+    // Init pertama kali
+    generate();
+  </script>
+</body>
+</html>
